@@ -5,7 +5,6 @@ import sys
 
 
 
-
 A_INDENT : str = "   " # Use this to decide how many spaces or tabs you want :3
 
 def main_function():
@@ -33,7 +32,14 @@ def main_function():
 
     with open(user_input, "r", encoding="utf-8") as file:
         for line in file:
-            temp_file.write(line)
+            fixed_line : str = line
+            if not fixed_line.endswith("  \n"):
+                if not fixed_line.endswith("  \r\n"):
+                    while (fixed_line.endswith("\n") or fixed_line.endswith("\r") or fixed_line.endswith(" ")) and not fixed_line == "":
+                        fixed_line = fixed_line[:-1] # Remote last character
+                    fixed_line = fixed_line + "  \n"
+
+            temp_file.write(fixed_line)
 
     temp_file.close()
 
@@ -42,6 +48,10 @@ def main_function():
     os.rename(user_input + "_temp", user_input)
 
     print("I created the table of content for you :3")
+    print("Also placed 2 spaces before every newline so the newline renders :3")
+
+
+
 
 
 def __harvest_from_file(file_path : str) -> str:
@@ -159,13 +169,13 @@ def __create_headline(number : int, words_to_write : list[str], indents : int ):
     for _ in range( indents ):
         total_indent += A_INDENT
 
-    space : str = ""
+    extra_space_for_numbers_under_10 : str = ""
     if number < 10:
-        space = " "
+        extra_space_for_numbers_under_10 = " "
 
     # Looks like this:
     # 2. [To delete a remote branch](#To-delete-a-remote-branch)
-    return f"{total_indent}{number}.{space} [{title}](#{endcoded_title})\n"
+    return f"{total_indent}{extra_space_for_numbers_under_10}{number}. [{title}](#{endcoded_title})\n"
 
 
 
